@@ -6,6 +6,7 @@ Central index for platform documentation.
 
 | Document | Description |
 |----------|-------------|
+| [for-application-teams.md](./for-application-teams.md) | **Give this to new apps** — what BrightPlateform provides so you do not rebuild IAM/SSO |
 | [../README.md](../README.md) | Quick start, modules, configuration |
 | [../PLAN.md](../PLAN.md) | Architecture and development phases |
 | [integration-brightstatus.md](./integration-brightstatus.md) | Connect BrightStatus as OIDC client |
