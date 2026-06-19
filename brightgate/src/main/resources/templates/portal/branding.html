@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Login branding')}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='branding')}"></nav>
+    <main class="main">
+        <h1>Universal login branding</h1>
+        <p class="subtitle">Customize the tenant sign-in page at <a th:href="${loginPreviewUrl}" target="_blank" th:text="${loginPreviewUrl}">/login</a>.</p>
+
+        <p th:if="${error}" class="notice error" th:text="${error}"></p>
+        <p th:if="${brandingUpdated}" class="notice success">Login branding saved.</p>
+
+        <div class="card" style="max-width:720px;">
+            <form method="post" th:action="@{/portal/branding}">
+                <label for="pageTitle">Page title</label>
+                <input id="pageTitle" name="pageTitle" type="text"
+                       th:value="${branding.pageTitle()}" placeholder="Sign in to Acme Corp">
+
+                <label for="logoUrl">Logo URL</label>
+                <input id="logoUrl" name="logoUrl" type="url"
+                       th:value="${branding.logoUrl()}" placeholder="https://cdn.example.com/logo.svg">
+
+                <label for="primaryColor">Primary color</label>
+                <input id="primaryColor" name="primaryColor" type="text"
+                       th:value="${branding.primaryColor()}" placeholder="#1f4fff">
+
+                <label for="backgroundColor">Background color</label>
+                <input id="backgroundColor" name="backgroundColor" type="text"
+                       th:value="${branding.backgroundColor()}" placeholder="#f5f7fb">
+
+                <div class="actions" th:if="${canWriteBranding}">
+                    <button type="submit">Save branding</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title=${pageTitle})}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='identity-providers')}"></nav>
+    <main class="main">
+        <h1 th:text="${provider != null} ? 'Edit identity provider' : 'Add identity provider'">Add identity provider</h1>
+        <p class="subtitle">Store provider settings as JSON. Secrets must reference environment variable names, never plaintext values.</p>
+
+        <p th:if="${error}" class="notice error" th:text="${error}">Error</p>
+
+        <div class="card" style="max-width:760px;">
+            <form th:action="${provider != null} ? @{/portal/identity-providers/{id}(id=${provider.id})} : @{/portal/identity-providers}"
+                  method="post">
+                <label for="name">Display name</label>
+                <input id="name" name="name" type="text" required
+                       th:value="${provider != null} ? ${provider.name} : ''"
+                       placeholder="Google Workspace">
+
+                <label th:if="${provider == null}" for="providerType">Provider type</label>
+                <select th:if="${provider == null}" id="providerType" name="providerType">
+                    <option value="OIDC">OIDC (social / enterprise broker)</option>
+                    <option value="SAML">SAML 2.0</option>
+                    <option value="LDAP">LDAP / Active Directory</option>
+                </select>
+                <p th:if="${provider != null}" style="color:#94a3b8;margin-top:-.5rem;">
+                    Type: <strong th:text="${provider.providerType}">OIDC</strong>
+                </p>
+
+                <label for="configJson">Configuration JSON</label>
+                <textarea id="configJson" name="configJson" required
+                          th:text="${provider != null} ? ${provider.configJson} : ''"
+                          placeholder='{"issuer":"https://accounts.google.com","clientId":"...","clientSecretEnv":"GOOGLE_CLIENT_SECRET"}'></textarea>
+
+                <details style="margin-bottom:1rem;color:#94a3b8;">
+                    <summary>Example configs</summary>
+                    <pre>{
+  "issuer": "https://accounts.google.com",
+  "clientId": "your-client-id",
+  "clientSecretEnv": "GOOGLE_CLIENT_SECRET"
+}</pre>
+                    <pre>{
+  "entityId": "https://idp.example.com/metadata",
+  "ssoUrl": "https://idp.example.com/sso",
+  "certificatePem": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
+}</pre>
+                    <pre>{
+  "url": "ldap://ad.example.com:389",
+  "baseDn": "dc=example,dc=com",
+  "userSearchFilter": "(mail={0})",
+  "bindDnEnv": "LDAP_BIND_DN",
+  "bindPasswordEnv": "LDAP_BIND_PASSWORD"
+}</pre>
+                </details>
+
+                <label for="emailDomains">Email domains (home realm discovery)</label>
+                <input id="emailDomains" name="emailDomains" type="text"
+                       placeholder="example.com, subsidiary.example.com"
+                       th:value="${emailDomainsText}">
+                <p style="color:#94a3b8;font-size:.9rem;margin-top:-.5rem;margin-bottom:1rem;">
+                    Comma-separated domains. Users with matching email domains can be routed to this IdP automatically.
+                </p>
+
+                <label for="displayOrder">Display order</label>
+                <input id="displayOrder" name="displayOrder" type="number" min="0"
+                       th:value="${provider != null} ? ${provider.displayOrder} : 0">
+
+                <label style="display:flex;align-items:center;gap:.5rem;color:#eef2ff;">
+                    <input type="checkbox" name="enabled" value="true"
+                           th:checked="${provider == null or provider.enabled}"> Enabled
+                </label>
+
+                <div class="actions">
+                    <button type="submit">Save provider</button>
+                    <a class="button secondary" th:href="@{/portal/identity-providers}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

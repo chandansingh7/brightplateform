@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: brightplateform-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: brightplateform
+      POSTGRES_USER: brightplateform
+      POSTGRES_PASSWORD: ${BRIGHTPLATEFORM_DB_PASSWORD:-brightplateform_dev}
+    volumes:
+      - brightplateform_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brightplateform -d brightplateform"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: brightplateform-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - brightplateform_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  brightplateform_pgdata:
+  brightplateform_redisdata:

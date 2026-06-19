@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='SCIM tokens')}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='scim-tokens')}"></nav>
+    <main class="main">
+        <h1>SCIM provisioning tokens</h1>
+        <p class="subtitle">Issue per-tenant bearer tokens for Entra ID, Okta, or other SCIM clients.</p>
+
+        <p th:if="${error}" class="notice error" th:text="${error}"></p>
+        <p th:if="${tokenIssued}" class="notice success">SCIM token issued. Copy it now — it will not be shown again.</p>
+        <p th:if="${tokenRevoked}" class="notice success">SCIM token revoked.</p>
+
+        <div th:if="${plainTextToken}" class="card" style="max-width:720px;margin-bottom:1.5rem;">
+            <h2 class="card-title">New SCIM token</h2>
+            <p style="color:#94a3b8;">Use as <code>Authorization: Bearer …</code> against:</p>
+            <p class="mono" th:text="${scimBaseUrl}">/scim/v2</p>
+            <pre class="mono" style="background:#0f172a;padding:1rem;border-radius:8px;overflow:auto;"
+                 th:text="${plainTextToken}">token</pre>
+        </div>
+
+        <div class="card" style="max-width:720px;margin-bottom:1.5rem;" th:if="${canWriteScimTokens}">
+            <h2 class="card-title">Issue token</h2>
+            <form method="post" th:action="@{/portal/scim-tokens}">
+                <label for="name">Token name</label>
+                <input id="name" name="name" type="text" required placeholder="Entra production provisioning">
+                <button type="submit">Generate token</button>
+            </form>
+        </div>
+
+        <div class="card table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Last used</th>
+                    <th>Created</th>
+                    <th th:if="${canWriteScimTokens}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="token : ${tokens}">
+                    <td th:text="${token.name}">Entra</td>
+                    <td>
+                        <span th:class="${token.active} ? 'badge success' : 'badge warning'"
+                              th:text="${token.active} ? 'Active' : 'Revoked'">Active</span>
+                    </td>
+                    <td th:text="${token.lastUsedAt != null} ? ${#temporals.format(token.lastUsedAt, 'yyyy-MM-dd HH:mm')} : '—'">—</td>
+                    <td th:text="${#temporals.format(token.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</td>
+                    <td th:if="${canWriteScimTokens and token.active}">
+                        <form method="post" th:action="@{/portal/scim-tokens/{id}/revoke(id=${token.id})}">
+                            <button type="submit" class="button secondary">Revoke</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(tokens)}">
+                    <td colspan="5">No SCIM tokens yet. Issue one for your IdP provisioning app.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

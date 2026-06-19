@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Layout shell: wrap page content with sidebar + main -->
+<th:block th:fragment="shell (activeNav)">
+    <div class="shell">
+        <nav th:replace="~{portal/fragments :: sidebar(${activeNav})}"></nav>
+        <main class="main">
+            <th:block th:insert="~{::section}"></th:block>
+        </main>
+    </div>
+</th:block>
+
+<!-- Page header -->
+<header th:fragment="page-header (title, subtitle)" class="page-header">
+    <div class="page-header__content">
+        <h1 th:text="${title}">Title</h1>
+        <p class="subtitle" th:if="${subtitle != null and !subtitle.isEmpty()}" th:text="${subtitle}">Subtitle</p>
+    </div>
+</header>
+
+<!-- Page header with right-side actions slot -->
+<th:block th:fragment="page-header-actions (title, subtitle)">
+    <header class="page-header page-header--split">
+        <div class="page-header__content">
+            <h1 th:text="${title}">Title</h1>
+            <p class="subtitle" th:if="${subtitle != null and !subtitle.isEmpty()}" th:text="${subtitle}">Subtitle</p>
+        </div>
+        <div class="page-header__actions">
+            <th:block th:insert="~{::actions}"></th:block>
+        </div>
+    </header>
+</th:block>
+
+<!-- Flash / query notices -->
+<th:block th:fragment="flash-notices">
+    <p th:if="${error}" class="notice error" th:text="${error}"></p>
+    <p th:if="${message}" class="notice success" th:text="${message}"></p>
+    <p th:if="${param.passwordUpdated}" class="notice success">Password updated.</p>
+    <p th:if="${param.mfaEnabled}" class="notice success">MFA enabled.</p>
+    <p th:if="${param.rolesUpdated}" class="notice success">Roles updated.</p>
+    <p th:if="${param.error != null and param.error[0] == 'access_denied'}" class="notice warning">
+        You do not have permission to perform that action.
+    </p>
+</th:block>
+
+<!-- Stat card -->
+<div th:fragment="stat-card (value, label)" class="card stat-card">
+    <div class="stat-value" th:text="${value}">0</div>
+    <div class="stat-label" th:text="${label}">Label</div>
+</div>
+
+<!-- Empty state -->
+<div th:fragment="empty-state (message)" class="card empty-state">
+    <p th:text="${message}">No items yet.</p>
+</div>
+
+<!-- Data table wrapper -->
+<div th:fragment="table-card" class="card table-wrap data-table-card">
+    <th:block th:insert="~{::table-content}"></th:block>
+</div>
+
+<!-- Button link -->
+<a th:fragment="button-link (href, label, variant)"
+   th:href="${href}"
+   th:text="${label}"
+   th:class="${variant == 'primary' ? 'button' : 'button secondary'}">Action</a>
+
+<!-- Badge -->
+<span th:fragment="badge (variant, label)"
+      th:text="${label}"
+      th:class="'badge ' + ${variant}">Badge</span>
+
+<!-- Form field wrapper — pass content via th:insert on the caller's fragment, not th:replace -->
+<th:block th:fragment="field-group">
+    <th:block th:insert="~{::field-content}"></th:block>
+</th:block>
+
+<!-- Card with optional title -->
+<div th:fragment="card (title)" class="card">
+    <h2 th:if="${title != null and !title.isEmpty()}" class="card-title" th:text="${title}">Section</h2>
+    <th:block th:insert="~{::card-body}"></th:block>
+</div>
+
+<!-- Action button row for table cells -->
+<div th:fragment="action-group" class="action-group">
+    <th:block th:insert="~{::buttons}"></th:block>
+</div>
+
+</body>
+</html>

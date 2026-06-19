@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Applications')}"></head>
+<body>
+<th:block th:replace="~{portal/components :: shell(activeNav='applications')}">
+    <th:block th:fragment="section">
+        <header class="page-header page-header--split">
+            <div class="page-header__content">
+                <h1>Applications</h1>
+                <p class="subtitle">OIDC clients that can authenticate users via BrightGate.</p>
+            </div>
+            <div class="page-header__actions">
+                <a class="button" th:href="@{/portal/applications/new}">Register application</a>
+            </div>
+        </header>
+
+        <div th:if="${applications.isEmpty()}"
+             th:replace="~{portal/components :: empty-state('No applications yet. Register your first OIDC client to integrate an app like BrightStatus.')}"></div>
+
+        <th:block th:unless="${applications.isEmpty()}" th:replace="~{portal/components :: table-card}">
+            <th:block th:fragment="table-content">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Client ID</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="app : ${applications}">
+                        <td th:text="${app.name}">My App</td>
+                        <td class="mono" th:text="${app.clientId}">client-id</td>
+                        <td>
+                            <span class="badge public" th:if="${!app.confidential}">Public + PKCE</span>
+                            <span class="badge confidential" th:if="${app.confidential}">Confidential</span>
+                        </td>
+                        <td>
+                            <span class="badge enabled" th:if="${app.enabled}">Enabled</span>
+                            <span class="badge disabled" th:unless="${app.enabled}">Disabled</span>
+                        </td>
+                        <td><a th:href="@{/portal/applications/{id}(id=${app.id})}">Manage</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </th:block>
+        </th:block>
+    </th:block>
+</th:block>
+</body>
+</html>

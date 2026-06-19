@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${branding.pageTitle()}">BrightGate Sign In</title>
+    <style th:inline="css">
+        :root {
+            --login-primary: [(${branding.primaryColor()})];
+            --login-primary-soft: color-mix(in srgb, [(${branding.primaryColor()})] 12%, white);
+            --login-bg: [(${branding.backgroundColor()})];
+        }
+        body { font-family: system-ui, sans-serif; background: var(--login-bg); margin: 0; }
+        main { max-width: 420px; margin: 8vh auto; background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+        h1 { margin-top: 0; font-size: 1.5rem; }
+        .logo { max-height: 48px; margin-bottom: 1rem; }
+        label { display: block; margin-bottom: .35rem; font-weight: 600; }
+        input { width: 100%; padding: .65rem .75rem; margin-bottom: 1rem; border: 1px solid #d0d7e2; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: .75rem; border: 0; border-radius: 8px; background: var(--login-primary); color: #fff; font-weight: 600; cursor: pointer; margin-bottom: .75rem; }
+        button.secondary { background: var(--login-primary-soft); color: var(--login-primary); }
+        .error { background: #ffe8e8; color: #9b1c1c; padding: .75rem; border-radius: 8px; margin-bottom: 1rem; }
+        .message { background: #e8f5e9; color: #1b5e20; padding: .75rem; border-radius: 8px; margin-bottom: 1rem; }
+        .hint { color: #64748b; font-size: .9rem; margin: .5rem 0 1rem; }
+        .idp-hint { background: #eef2ff; color: #1e3a8a; padding: .75rem; border-radius: 8px; margin-bottom: 1rem; display: none; }
+        .links { margin-top: 1rem; font-size: .95rem; }
+        .divider { text-align: center; color: #64748b; margin: 1.25rem 0; font-size: .9rem; }
+        a { color: var(--login-primary); }
+        .external-login { margin-top: 1rem; }
+        .external-link { display:block;text-align:center;padding:.75rem;border-radius:8px;background:var(--login-primary-soft);color:var(--login-primary);font-weight:600;text-decoration:none;margin-bottom:.75rem; }
+    </style>
+</head>
+<body>
+<main>
+    <img th:if="${branding.logoUrl() != null and !branding.logoUrl().isBlank()}"
+         class="logo" th:src="${branding.logoUrl()}" alt="Logo">
+    <h1 th:text="${branding.pageTitle()}">Sign in to BrightGate</h1>
+    <p th:if="${param.reset != null}" class="message">Password updated. Sign in with your new password.</p>
+    <p th:if="${message}" class="message" th:text="${message}"></p>
+    <p th:if="${error}" class="error" th:text="${error}"></p>
+    <div id="idpHint" class="idp-hint"></div>
+    <form method="post" th:action="@{/login}">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="text" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button type="submit">Continue with password</button>
+        <button type="button" class="secondary" id="passkeyButton">Continue with passkey</button>
+        <p class="hint">Passkeys must be registered first in the developer portal (Users → Passkeys).</p>
+    </form>
+    <div class="links">
+        <a th:href="@{/login/forgot}">Forgot password?</a>
+        ·
+        <a th:href="@{/portal/login}">Developer portal admin sign-in</a>
+    </div>
+
+    <div class="external-login" th:if="${!#lists.isEmpty(oidcProviders) or !#lists.isEmpty(samlProviders)}">
+        <div class="divider">or continue with</div>
+        <a th:each="provider : ${oidcProviders}"
+           th:href="@{/login/external/{id}(id=${provider.id})}"
+           class="external-link"
+           th:text="'Continue with ' + ${provider.name}">Continue with OIDC</a>
+        <a th:each="provider : ${samlProviders}"
+           th:href="@{/saml2/authenticate/{id}(id=${provider.id})}"
+           class="external-link"
+           th:text="'Continue with ' + ${provider.name}">Continue with SAML</a>
+    </div>
+</main>
+<script src="/js/webauthn.js"></script>
+<script>
+    const emailInput = document.getElementById('email');
+    const idpHint = document.getElementById('idpHint');
+    let hintTimeout;
+
+    emailInput.addEventListener('blur', () => {
+        clearTimeout(hintTimeout);
+        hintTimeout = setTimeout(async () => {
+            const email = emailInput.value.trim();
+            if (!email.includes('@')) {
+                idpHint.style.display = 'none';
+                return;
+            }
+            const response = await fetch('/login/idp-hint?email=' + encodeURIComponent(email), {
+                credentials: 'same-origin'
+            });
+            if (!response.ok) {
+                idpHint.style.display = 'none';
+                return;
+            }
+            const hint = await response.json();
+            if (!hint.loginPath) {
+                idpHint.style.display = 'none';
+                return;
+            }
+            idpHint.innerHTML = 'Sign in with <a href="' + hint.loginPath + '">' + hint.name + '</a> for ' + email.split('@')[1] + ' accounts.';
+            idpHint.style.display = 'block';
+        }, 300);
+    });
+
+    document.getElementById('passkeyButton').addEventListener('click', async () => {
+        const email = document.getElementById('email').value.trim();
+        if (!email) {
+            alert('Enter your email first.');
+            return;
+        }
+
+        const passkeyButton = document.getElementById('passkeyButton');
+        passkeyButton.disabled = true;
+
+        try {
+            const optionsResponse = await fetch('/webauthn/authenticate/options', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            if (!optionsResponse.ok) {
+                alert(await readApiError(
+                    optionsResponse,
+                    'Could not start passkey sign-in. Register a passkey in the portal first.'
+                ));
+                return;
+            }
+
+            const options = await optionsResponse.json();
+            const credential = await navigator.credentials.get({
+                publicKey: parsePublicKeyCredentialRequestOptions(options.publicKey)
+            });
+
+            const finishResponse = await fetch('/webauthn/authenticate/finish', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email,
+                    credential: serializePublicKeyCredential(credential)
+                })
+            });
+
+            if (!finishResponse.ok) {
+                alert(await readApiError(finishResponse, 'Passkey sign-in failed.'));
+                return;
+            }
+
+            const result = await finishResponse.json();
+            window.location.href = result.redirect || '/';
+        } catch (error) {
+            alert(error.message || 'Passkey sign-in failed.');
+        } finally {
+            passkeyButton.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

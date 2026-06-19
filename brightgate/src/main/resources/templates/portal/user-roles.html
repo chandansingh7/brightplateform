@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='User roles')}"></head>
+<body>
+<th:block th:replace="~{portal/components :: shell(activeNav='users')}">
+    <th:block th:fragment="section">
+        <header class="page-header">
+            <div class="page-header__content">
+                <h1>Portal roles</h1>
+                <p class="subtitle" th:text="${user.email}">user@example.com</p>
+            </div>
+        </header>
+
+        <th:block th:replace="~{portal/components :: card(null)}">
+            <th:block th:fragment="card-body">
+                <form th:action="@{/portal/users/{id}/roles(id=${user.id})}" method="post" data-portal-form>
+                    <div th:each="role : ${roles}" class="role-option">
+                        <label>
+                            <input type="checkbox" name="roleIds" th:value="${role.id}"
+                                   th:checked="${#lists.contains(user.roles.![id], role.id)}">
+                            <span>
+                                <strong th:text="${role.name}">admin</strong>
+                                <span class="role-description" th:text="${role.description}"></span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button type="submit">Save roles</button>
+                        <a class="button secondary" th:href="@{/portal/users}">Back</a>
+                    </div>
+                </form>
+            </th:block>
+        </th:block>
+    </th:block>
+</th:block>
+</body>
+</html>

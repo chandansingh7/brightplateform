@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Group members')}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='groups')}"></nav>
+    <main class="main">
+        <h1>Group members</h1>
+        <p class="subtitle" th:text="${group.name}">developers</p>
+
+        <div class="card" style="max-width:560px;">
+            <form th:action="@{/portal/groups/{id}/members(id=${group.id})}" method="post">
+                <div th:each="user : ${users}" style="margin-bottom:.75rem;">
+                    <label style="display:flex;align-items:center;gap:.5rem;color:#eef2ff;">
+                        <input type="checkbox" name="userIds" th:value="${user.id}"
+                               th:checked="${#lists.contains(group.members.![id], user.id)}">
+                        <span>
+                            <strong th:text="${user.email}">user@example.com</strong>
+                            <span style="color:#94a3b8;" th:text="' — ' + ${user.displayName}"></span>
+                        </span>
+                    </label>
+                </div>
+                <div class="actions">
+                    <button type="submit">Save members</button>
+                    <a class="button secondary" th:href="@{/portal/groups}">Back</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

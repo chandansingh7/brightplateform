@@ -1,0 +1,5 @@
+ALTER TABLE user_mfa
+    ADD COLUMN mfa_type VARCHAR(20) NOT NULL DEFAULT 'TOTP';
+
+ALTER TABLE user_mfa
+    ADD COLUMN phone_number VARCHAR(32);

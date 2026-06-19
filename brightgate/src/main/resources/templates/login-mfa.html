@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>BrightGate MFA</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f5f7fb; margin: 0; }
+        main { max-width: 420px; margin: 8vh auto; background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+        label { display: block; margin-bottom: .35rem; font-weight: 600; }
+        input { width: 100%; padding: .65rem .75rem; margin-bottom: 1rem; border: 1px solid #d0d7e2; border-radius: 8px; box-sizing: border-box; letter-spacing: .2em; text-align: center; }
+        button { width: 100%; padding: .75rem; border: 0; border-radius: 8px; background: #1f4fff; color: #fff; font-weight: 600; cursor: pointer; margin-bottom: .75rem; }
+        button.secondary { background: #eef2ff; color: #1f4fff; }
+        .error { background: #ffe8e8; color: #9b1c1c; padding: .75rem; border-radius: 8px; margin-bottom: 1rem; }
+        .message { background: #e8f5e9; color: #1b5e20; padding: .75rem; border-radius: 8px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Two-factor authentication</h1>
+    <p th:text="${mfaPrompt}">Enter your verification code.</p>
+    <p th:if="${error}" class="error" th:text="${error}"></p>
+    <p th:if="${message}" class="message" th:text="${message}"></p>
+    <form method="post" th:action="@{/login/mfa}">
+        <label for="code">Authentication code</label>
+        <input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus>
+        <button type="submit">Verify</button>
+    </form>
+    <form th:if="${canResend}" method="post" th:action="@{/login/mfa/resend}">
+        <button type="submit" class="secondary">Resend code</button>
+    </form>
+</main>
+</body>
+</html>

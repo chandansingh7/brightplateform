@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Audit log')}"></head>
+<body>
+<th:block th:replace="~{portal/components :: shell(activeNav='audit')}">
+    <th:block th:fragment="section">
+        <header th:replace="~{portal/components :: page-header('Audit log', 'Recent security events (last 50).')}"></header>
+
+        <th:block th:replace="~{portal/components :: table-card}">
+            <th:block th:fragment="table-content">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Action</th>
+                        <th>Resource</th>
+                        <th>Details</th>
+                        <th>IP</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="entry : ${auditLogs}">
+                        <td th:text="${#temporals.format(entry.createdAt, 'yyyy-MM-dd HH:mm:ss')}">time</td>
+                        <td><span class="mono" th:text="${entry.action}">action</span></td>
+                        <td>
+                            <span th:text="${entry.resourceType}">type</span>
+                            <span th:if="${entry.resourceId}" th:text="' / ' + ${entry.resourceId}"></span>
+                        </td>
+                        <td th:text="${entry.details}">details</td>
+                        <td th:text="${entry.ipAddress}">ip</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </th:block>
+        </th:block>
+
+        <p class="enterprise-footer">Export for SIEM: <span class="mono">GET /internal/audit/export</span> with <span class="mono">X-Admin-Api-Key</span></p>
+    </th:block>
+</th:block>
+</body>
+</html>

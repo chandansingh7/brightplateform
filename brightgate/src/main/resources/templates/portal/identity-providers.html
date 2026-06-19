@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Identity providers')}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='identity-providers')}"></nav>
+    <main class="main">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+            <div>
+                <h1>Identity providers</h1>
+                <p class="subtitle">Configure OIDC brokers, SAML IdPs, and LDAP/AD directories for federated login.</p>
+            </div>
+            <a class="button" th:href="@{/portal/identity-providers/new}">Add provider</a>
+        </div>
+
+        <p th:if="${created}" class="notice success">Identity provider created.</p>
+        <p th:if="${updated}" class="notice success">Identity provider updated.</p>
+
+        <div class="card">
+            <table>
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Order</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="provider : ${providers}">
+                    <td th:text="${provider.name}">Google</td>
+                    <td><span class="badge public" th:text="${provider.providerType}">OIDC</span></td>
+                    <td>
+                        <span class="badge enabled" th:if="${provider.enabled}">Enabled</span>
+                        <span class="badge disabled" th:unless="${provider.enabled}">Disabled</span>
+                    </td>
+                    <td th:text="${provider.displayOrder}">0</td>
+                    <td class="actions">
+                        <a class="button secondary" th:href="@{/portal/identity-providers/{id}(id=${provider.id})}">View</a>
+                        <a class="button secondary" th:href="@{/portal/identity-providers/{id}/edit(id=${provider.id})}">Edit</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(providers)}">
+                    <td colspan="5" style="color:#94a3b8;">No identity providers configured yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

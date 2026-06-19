@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>MFA Enrollment</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 720px; }
+        code, pre { background: #f1f5f9; padding: .75rem; border-radius: 8px; display: block; overflow-x: auto; }
+        input { display: block; width: 200px; padding: .65rem; margin: .5rem 0 1rem; letter-spacing: .2em; text-align: center; }
+        button { padding: .65rem 1rem; background: #1f4fff; color: #fff; border: 0; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<h1>MFA enrollment</h1>
+<p th:text="'User: ' + ${user.email}"></p>
+<p th:if="${mfaEnabled}"><strong>MFA is already enabled.</strong> Re-enrolling will replace the existing secret.</p>
+
+<h2>1. Add to authenticator app</h2>
+<p>Scan this URI or enter the secret manually:</p>
+<pre th:text="${otpAuthUri}"></pre>
+<p>Secret: <code th:text="${secret}"></code></p>
+
+<h2>2. Confirm with a code</h2>
+<form th:action="@{/admin/users/{id}/mfa/confirm(id=${user.id})}" method="post">
+    <label for="code">6-digit code</label>
+    <input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+    <button type="submit">Enable MFA</button>
+</form>
+
+<p><a th:href="@{/admin}">Back to users</a></p>
+</body>
+</html>

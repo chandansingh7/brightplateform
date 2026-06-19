@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='API scopes')}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='api-scopes')}"></nav>
+    <main class="main">
+        <h1>Custom API scopes</h1>
+        <p class="subtitle">Define fine-grained scopes (e.g. <code>orders:read</code>) and assign them to OIDC applications.</p>
+
+        <p th:if="${error}" class="notice error" th:text="${error}"></p>
+        <p th:if="${scopeCreated}" class="notice success">Custom scope created.</p>
+        <p th:if="${scopeDeleted}" class="notice success">Custom scope deleted.</p>
+
+        <div class="card" style="max-width:720px;margin-bottom:1.5rem;">
+            <h2 class="card-title">Standard OIDC scopes</h2>
+            <p th:each="scope : ${standardScopes}" class="mono" th:text="'• ' + ${scope}">openid</p>
+        </div>
+
+        <div class="card" style="max-width:720px;margin-bottom:1.5rem;" th:if="${canWriteApiScopes}">
+            <h2 class="card-title">Add custom scope</h2>
+            <form method="post" th:action="@{/portal/api-scopes}">
+                <label for="scopeName">Scope name</label>
+                <input id="scopeName" name="scopeName" type="text" required placeholder="orders:read">
+                <label for="description">Description</label>
+                <input id="description" name="description" type="text" placeholder="Read order data">
+                <button type="submit">Create scope</button>
+            </form>
+        </div>
+
+        <div class="card table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Scope</th>
+                    <th>Description</th>
+                    <th th:if="${canWriteApiScopes}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="scope : ${scopes}">
+                    <td class="mono" th:text="${scope.scopeName}">orders:read</td>
+                    <td th:text="${scope.description != null} ? ${scope.description} : '—'">Read orders</td>
+                    <td th:if="${canWriteApiScopes}">
+                        <form method="post" th:action="@{/portal/api-scopes/{id}/delete(id=${scope.id})}">
+                            <button type="submit" class="button secondary">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(scopes)}">
+                    <td colspan="3">No custom scopes yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

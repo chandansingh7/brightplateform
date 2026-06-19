@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Dashboard')}"></head>
+<body>
+<th:block th:replace="~{portal/components :: shell(activeNav='dashboard')}">
+    <th:block th:fragment="section">
+        <header th:replace="~{portal/components :: page-header('Dashboard', 'Register OIDC applications and connect them to BrightGate.')}"></header>
+
+        <div class="grid">
+            <div th:replace="~{portal/components :: stat-card(${applications.size()}, 'Registered applications')}"></div>
+            <div th:replace="~{portal/components :: stat-card(${userCount}, 'Users in tenant')}"></div>
+        </div>
+
+        <th:block th:replace="~{portal/components :: card('Quick start')}">
+            <th:block th:fragment="card-body">
+                <ol class="help-list">
+                    <li><a th:href="@{/portal/applications/new}">Register an application</a> with redirect URIs for your app.</li>
+                    <li>Copy the <strong>client_id</strong> (and secret for confidential clients).</li>
+                    <li>Configure your app with the issuer <span class="mono" th:text="${issuer}"></span>.</li>
+                    <li>Use LumenID or any OIDC client with authorization code + PKCE (public clients).</li>
+                </ol>
+                <div class="actions">
+                    <a class="button" th:href="@{/portal/applications/new}">Register application</a>
+                    <a class="button secondary" th:href="@{/portal/applications}">View applications</a>
+                </div>
+            </th:block>
+        </th:block>
+    </th:block>
+</th:block>
+</body>
+</html>

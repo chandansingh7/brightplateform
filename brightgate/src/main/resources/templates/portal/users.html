@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Users')}"></head>
+<body>
+<th:block th:replace="~{portal/components :: shell(activeNav='users')}">
+    <th:block th:fragment="section">
+        <header class="page-header page-header--split">
+            <div class="page-header__content">
+                <h1>Users</h1>
+                <p class="subtitle">Manage identities that can sign in through your registered applications.</p>
+            </div>
+            <div class="page-header__actions">
+                <a th:if="${canWriteUsers}" class="button" th:href="@{/portal/users/new}">Create user</a>
+            </div>
+        </header>
+
+        <th:block th:replace="~{portal/components :: flash-notices}"></th:block>
+
+        <th:block th:replace="~{portal/components :: table-card}">
+            <th:block th:fragment="table-content">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Display name</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.email}"></td>
+                        <td th:text="${user.displayName}"></td>
+                        <td>
+                            <div class="action-group">
+                                <a th:if="${canWriteUsers}" class="button secondary" th:href="@{/portal/users/{id}/password(id=${user.id})}">Password</a>
+                                <a th:if="${canWriteUsers}" class="button secondary" th:href="@{/portal/users/{id}/mfa(id=${user.id})}">MFA</a>
+                                <a th:if="${canWriteUsers}" class="button secondary" th:href="@{/portal/users/{id}/passkeys(id=${user.id})}">Passkeys</a>
+                                <a th:if="${canWriteRoles}" class="button secondary" th:href="@{/portal/users/{id}/roles(id=${user.id})}">Roles</a>
+                                <a th:if="${canReadSessions}" class="button secondary" th:href="@{/portal/users/{id}/sessions(id=${user.id})}">Sessions</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </th:block>
+        </th:block>
+    </th:block>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Groups')}"></head>
+<body>
+<th:block th:replace="~{portal/components :: shell(activeNav='groups')}">
+    <th:block th:fragment="section">
+        <header class="page-header page-header--split">
+            <div class="page-header__content">
+                <h1>Groups</h1>
+                <p class="subtitle">Organize users for access control and SCIM provisioning.</p>
+            </div>
+            <div class="page-header__actions">
+                <a th:if="${canWriteGroups}" class="button" th:href="@{/portal/groups/new}">Create group</a>
+            </div>
+        </header>
+
+        <th:block th:replace="~{portal/components :: flash-notices}"></th:block>
+        <p th:if="${groupCreated}" class="notice success">Group created.</p>
+        <p th:if="${groupUpdated}" class="notice success">Group updated.</p>
+        <p th:if="${param.groupDeleted}" class="notice success">Group deleted.</p>
+        <p th:if="${param.membersUpdated}" class="notice success">Group members updated.</p>
+
+        <th:block th:replace="~{portal/components :: table-card}">
+            <th:block th:fragment="table-content">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Members</th>
+                        <th th:if="${canWriteGroups}">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="group : ${groups}">
+                        <td th:text="${group.name}">developers</td>
+                        <td th:text="${group.description} ?: '—'">Developers team</td>
+                        <td th:text="${#sets.size(group.members)}">0</td>
+                        <td th:if="${canWriteGroups}">
+                            <div class="action-group">
+                                <a class="button secondary" th:href="@{/portal/groups/{id}/members(id=${group.id})}">Members</a>
+                                <a class="button secondary" th:href="@{/portal/groups/{id}/edit(id=${group.id})}">Edit</a>
+                                <form th:action="@{/portal/groups/{id}/delete(id=${group.id})}" method="post" style="display:inline;">
+                                    <button type="submit" class="button secondary" onclick="return confirm('Delete this group?');">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </th:block>
+        </th:block>
+    </th:block>
+</th:block>
+</body>
+</html>

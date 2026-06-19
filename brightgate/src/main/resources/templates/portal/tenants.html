@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Tenants')}"></head>
+<body>
+<th:block th:replace="~{portal/components :: shell(activeNav='tenants')}">
+    <th:block th:fragment="section">
+        <header class="page-header page-header--split">
+            <div class="page-header__content">
+                <h1>Tenants</h1>
+                <p class="subtitle">Isolated organizations sharing the BrightPlateform deployment.</p>
+            </div>
+            <div class="page-header__actions">
+                <a th:if="${canWriteTenants}" class="button" th:href="@{/portal/tenants/new}">Create tenant</a>
+            </div>
+        </header>
+
+        <th:block th:replace="~{portal/components :: flash-notices}"></th:block>
+        <p th:if="${tenantCreated}" class="notice success">Tenant created.</p>
+
+        <th:block th:replace="~{portal/components :: table-card}">
+            <th:block th:fragment="table-content">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Slug</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="tenant : ${tenants}">
+                        <td th:text="${tenant.name}">Default Tenant</td>
+                        <td class="mono" th:text="${tenant.slug}">default</td>
+                        <td>
+                            <span class="badge enabled" th:if="${tenant.active}">Active</span>
+                            <span class="badge disabled" th:unless="${tenant.active}">Inactive</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </th:block>
+        </th:block>
+    </th:block>
+</th:block>
+</body>
+</html>

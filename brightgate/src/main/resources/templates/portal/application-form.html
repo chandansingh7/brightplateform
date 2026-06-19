@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title=${pageTitle})}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='applications')}"></nav>
+    <main class="main">
+        <h1 th:text="${clientApp != null} ? 'Edit application' : 'Register application'">Register application</h1>
+        <p class="subtitle">Create an OIDC client for your web app, SPA, or backend service.</p>
+
+        <p th:if="${error}" class="notice error" th:text="${error}">Error</p>
+
+        <div class="card" style="max-width:720px;">
+            <form th:action="${clientApp != null} ? @{/portal/applications/{id}(id=${clientApp.id})} : @{/portal/applications}"
+                  method="post">
+                <label for="name">Application name</label>
+                <input id="name" name="name" type="text" required
+                       th:value="${clientApp != null} ? ${clientApp.name} : ''"
+                       placeholder="BrightStatus">
+
+                <label th:if="${clientApp == null}">Client type</label>
+                <select th:if="${clientApp == null}" name="clientType" id="clientType">
+                    <option value="public">Public (SPA / mobile) — PKCE required, no client secret</option>
+                    <option value="confidential">Confidential (server-side) — client secret issued</option>
+                </select>
+
+                <label for="redirectUris">Redirect URIs (one per line)</label>
+                <textarea id="redirectUris" name="redirectUris" required
+                          placeholder="http://localhost:3000/callback"
+                          th:text="${redirectUrisText}"></textarea>
+
+                <label>Scopes</label>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:flex;align-items:center;gap:.5rem;color:#eef2ff;">
+                        <input type="checkbox" name="scopes" value="openid" checked disabled> openid (required)
+                    </label>
+                    <label style="display:flex;align-items:center;gap:.5rem;color:#eef2ff;">
+                        <input type="checkbox" name="scopes" value="profile"
+                               th:checked="${clientApp == null or clientApp.scopes.contains('profile')}"> profile
+                    </label>
+                    <label style="display:flex;align-items:center;gap:.5rem;color:#eef2ff;">
+                        <input type="checkbox" name="scopes" value="email"
+                               th:checked="${clientApp != null and clientApp.scopes.contains('email')}"> email
+                    </label>
+                    <label th:each="scope : ${customScopes}"
+                           style="display:flex;align-items:center;gap:.5rem;color:#eef2ff;">
+                        <input type="checkbox" name="scopes" th:value="${scope.scopeName}"
+                               th:checked="${clientApp != null and clientApp.scopes.contains(scope.scopeName)}">
+                        <span th:text="${scope.scopeName}">orders:read</span>
+                        <span th:if="${scope.description}" style="color:#94a3b8;font-size:.85rem;"
+                              th:text="'— ' + ${scope.description}"></span>
+                    </label>
+                </div>
+
+                <div th:if="${clientApp != null}">
+                    <label style="display:flex;align-items:center;gap:.5rem;color:#eef2ff;">
+                        <input type="checkbox" name="enabled" value="true" th:checked="${clientApp.enabled}"> Application enabled
+                    </label>
+                </div>
+
+                <div th:if="${clientApp == null or clientApp.confidential}">
+                    <label for="clientPublicKeyPem">Client public key (optional — for <code>private_key_jwt</code>)</label>
+                    <textarea id="clientPublicKeyPem" name="clientPublicKeyPem" rows="6"
+                              placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----"></textarea>
+                    <p style="color:#94a3b8;font-size:.9rem;margin-top:.35rem;">
+                        Paste the RSA public key PEM from your app. Keep the private key on the client only.
+                        Use with <code>client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer</code>
+                        at the token endpoint instead of <code>client_secret</code>.
+                    </p>
+                </div>
+
+                <div th:if="${clientApp != null and clientApp.publicKeyConfigured}">
+                    <label style="display:flex;align-items:center;gap:.5rem;color:#eef2ff;">
+                        <input type="checkbox" name="clearPublicKey" value="true"> Remove configured public key
+                    </label>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" th:text="${clientApp != null} ? 'Save changes' : 'Register application'">Register</button>
+                    <a class="button secondary"
+                       th:href="${clientApp != null} ? @{/portal/applications/{id}(id=${clientApp.id})} : @{/portal/applications}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

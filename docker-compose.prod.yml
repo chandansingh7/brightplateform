@@ -1,0 +1,73 @@
+# Full stack: PostgreSQL + Redis + BrightGate (Docker image).
+# Usage:
+#   cp .env.example .env   # set secrets
+#   ./script/docker-build.sh
+#   docker compose -f docker-compose.prod.yml up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: brightplateform-postgres
+    environment:
+      POSTGRES_DB: brightplateform
+      POSTGRES_USER: ${BRIGHTPLATEFORM_DB_USER:-brightplateform}
+      POSTGRES_PASSWORD: ${BRIGHTPLATEFORM_DB_PASSWORD:?Set BRIGHTPLATEFORM_DB_PASSWORD}
+    volumes:
+      - brightplateform_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BRIGHTPLATEFORM_DB_USER:-brightplateform} -d brightplateform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: brightplateform-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - brightplateform_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  brightgate:
+    image: ${DOCKER_IMAGE:-brightgate:local}
+    container_name: brightplateform-brightgate
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${BRIGHT_GATE_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      BRIGHTPLATEFORM_DB_URL: jdbc:postgresql://postgres:5432/brightplateform
+      BRIGHTPLATEFORM_DB_USER: ${BRIGHTPLATEFORM_DB_USER:-brightplateform}
+      BRIGHTPLATEFORM_DB_PASSWORD: ${BRIGHTPLATEFORM_DB_PASSWORD}
+      BRIGHTPLATEFORM_JWT_SECRET: ${BRIGHTPLATEFORM_JWT_SECRET:?Set BRIGHTPLATEFORM_JWT_SECRET}
+      BRIGHTPLATEFORM_JWT_SIGNING_ALGORITHM: ${BRIGHTPLATEFORM_JWT_SIGNING_ALGORITHM:-HS256}
+      BRIGHTPLATEFORM_JWT_PRIVATE_KEY: ${BRIGHTPLATEFORM_JWT_PRIVATE_KEY:-}
+      BRIGHTPLATEFORM_JWT_PUBLIC_KEY: ${BRIGHTPLATEFORM_JWT_PUBLIC_KEY:-}
+      BRIGHTPLATEFORM_JWT_KEY_ID: ${BRIGHTPLATEFORM_JWT_KEY_ID:-brightgate-1}
+      BRIGHTPLATEFORM_MFA_ENCRYPTION_KEY: ${BRIGHTPLATEFORM_MFA_ENCRYPTION_KEY:?Set BRIGHTPLATEFORM_MFA_ENCRYPTION_KEY}
+      BRIGHTPLATEFORM_PORTAL_ADMIN_EMAIL: ${BRIGHTPLATEFORM_PORTAL_ADMIN_EMAIL:-admin@localhost}
+      BRIGHTPLATEFORM_PORTAL_ADMIN_PASSWORD: ${BRIGHTPLATEFORM_PORTAL_ADMIN_PASSWORD:?Set BRIGHTPLATEFORM_PORTAL_ADMIN_PASSWORD}
+      BRIGHTPLATEFORM_SCIM_BEARER_TOKEN: ${BRIGHTPLATEFORM_SCIM_BEARER_TOKEN:-}
+      BRIGHTPLATEFORM_SCIM_ENABLED: ${BRIGHTPLATEFORM_SCIM_ENABLED:-true}
+      BRIGHTPLATEFORM_REDIS_ENABLED: "true"
+      BRIGHTPLATEFORM_REDIS_HOST: redis
+      BRIGHTPLATEFORM_REDIS_PORT: "6379"
+      BRIGHT_GATE_ISSUER: ${BRIGHT_GATE_ISSUER:-http://localhost:8080}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health/readiness >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+volumes:
+  brightplateform_pgdata:
+  brightplateform_redisdata:

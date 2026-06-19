@@ -1,0 +1,6 @@
+rootProject.name = 'brightplateform'
+
+include 'brightgate'
+include 'brightidentity'
+include 'brightauth'
+include 'lumenid'

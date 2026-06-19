@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='User sessions')}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='users')}"></nav>
+    <main class="main">
+        <h1>Active OAuth sessions</h1>
+        <p class="subtitle" th:text="${user.email}">user@example.com</p>
+
+        <div class="card">
+            <table>
+                <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Expires</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="session : ${sessions}">
+                    <td class="mono" th:text="${session.clientId != null ? session.clientId : 'unknown'}">client</td>
+                    <td th:text="${session.expiresAt}">2026-01-01</td>
+                    <td>
+                        <form th:if="${canReadSessions}" method="post"
+                              th:action="@{/portal/users/{userId}/sessions/{tokenId}/revoke(userId=${user.id}, tokenId=${session.id})}">
+                            <button type="submit" class="button secondary">Revoke</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(sessions)}">
+                    <td colspan="3" style="color:#94a3b8;">No active refresh-token sessions.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Create tenant')}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='tenants')}"></nav>
+    <main class="main">
+        <h1>Create tenant</h1>
+        <p class="subtitle">Add a new isolated tenant for applications and users.</p>
+
+        <div class="card" style="max-width:560px;">
+            <form method="post" th:action="@{/portal/tenants}">
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" required placeholder="Acme Corp">
+
+                <label for="slug">Slug</label>
+                <input id="slug" name="slug" type="text" required placeholder="acme">
+
+                <div class="actions">
+                    <button type="submit">Create tenant</button>
+                    <a class="button secondary" th:href="@{/portal/tenants}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

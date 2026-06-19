@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title=${provider.name})}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='identity-providers')}"></nav>
+    <main class="main">
+        <h1 th:text="${provider.name}">Google</h1>
+        <p class="subtitle">
+            <span class="badge public" th:text="${provider.providerType}">OIDC</span>
+            <span class="badge enabled" th:if="${provider.enabled}">Enabled</span>
+            <span class="badge disabled" th:unless="${provider.enabled}">Disabled</span>
+        </p>
+
+        <p th:if="${updated}" class="notice success">Identity provider updated.</p>
+
+        <div class="card">
+            <h2 style="margin-top:0;">Login integration</h2>
+            <p style="color:#94a3b8;" th:if="${provider.providerType.name() != 'LDAP'}">
+                Login URL:
+                <code th:text="${issuer + loginPath}">http://localhost:8080/login/external/...</code>
+            </p>
+            <p style="color:#94a3b8;" th:if="${provider.providerType.name() == 'LDAP'}">
+                LDAP providers are used automatically when a user signs in with email/password.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0;">Configuration</h2>
+            <pre th:text="${provider.configJson}"></pre>
+        </div>
+
+        <div class="actions">
+            <a class="button" th:href="@{/portal/identity-providers/{id}/edit(id=${provider.id})}">Edit</a>
+            <a class="button secondary" th:href="@{/portal/identity-providers}">Back</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

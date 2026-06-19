@@ -1,0 +1,85 @@
+server:
+  port: ${BRIGHT_GATE_PORT:8080}
+
+spring:
+  application:
+    name: brightgate
+  datasource:
+    url: ${BRIGHTPLATEFORM_DB_URL:jdbc:postgresql://localhost:5432/brightplateform}
+    username: ${BRIGHTPLATEFORM_DB_USER:brightplateform}
+    password: ${BRIGHTPLATEFORM_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  session:
+    store-type: none
+
+bright:
+  plateform:
+    issuer: ${BRIGHT_GATE_ISSUER:http://localhost:8080}
+    jwt-secret: ${BRIGHTPLATEFORM_JWT_SECRET:}
+    jwt-signing-algorithm: ${BRIGHTPLATEFORM_JWT_SIGNING_ALGORITHM:HS256}
+    jwt-private-key: ${BRIGHTPLATEFORM_JWT_PRIVATE_KEY:}
+    jwt-public-key: ${BRIGHTPLATEFORM_JWT_PUBLIC_KEY:}
+    jwt-key-id: ${BRIGHTPLATEFORM_JWT_KEY_ID:brightgate-1}
+    access-token-ttl: PT15M
+    refresh-token-ttl: P7D
+    authorization-code-ttl: PT5M
+    max-failed-login-attempts: 5
+    mfa-encryption-key: ${BRIGHTPLATEFORM_MFA_ENCRYPTION_KEY:}
+    password-reset-token-ttl: PT1H
+    email-verification-token-ttl: P1D
+    mail:
+      enabled: ${BRIGHTPLATEFORM_MAIL_ENABLED:false}
+      from: ${BRIGHTPLATEFORM_MAIL_FROM:noreply@localhost}
+      host: ${BRIGHTPLATEFORM_MAIL_HOST:}
+      port: ${BRIGHTPLATEFORM_MAIL_PORT:587}
+      username: ${BRIGHTPLATEFORM_MAIL_USERNAME:}
+      password: ${BRIGHTPLATEFORM_MAIL_PASSWORD:}
+  gate:
+    admin-api-key: ${BRIGHTPLATEFORM_ADMIN_API_KEY:}
+    portal-enabled: ${BRIGHTPLATEFORM_PORTAL_ENABLED:true}
+    portal-admin-email: ${BRIGHTPLATEFORM_PORTAL_ADMIN_EMAIL:admin@localhost}
+    portal-admin-password: ${BRIGHTPLATEFORM_PORTAL_ADMIN_PASSWORD:}
+    login-rate-limit-per-minute: 20
+    token-rate-limit-per-minute: 60
+    redis-enabled: ${BRIGHTPLATEFORM_REDIS_ENABLED:false}
+    redis-host: ${BRIGHTPLATEFORM_REDIS_HOST:localhost}
+    redis-port: ${BRIGHTPLATEFORM_REDIS_PORT:6379}
+    scim:
+      enabled: ${BRIGHTPLATEFORM_SCIM_ENABLED:true}
+      bearer-token: ${BRIGHTPLATEFORM_SCIM_BEARER_TOKEN:}
+      tenant-id: ${BRIGHTPLATEFORM_SCIM_TENANT_ID:00000000-0000-0000-0000-000000000001}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui
+    tags-sorter: alpha
+    operations-sorter: alpha
+    doc-expansion: list
+  show-actuator: true
+
+---
+spring:
+  config:
+    activate:
+      on-property:
+        name: bright.gate.redis-enabled
+        having-value: "true"
+  session:
+    store-type: redis
+  data:
+    redis:
+      host: ${BRIGHTPLATEFORM_REDIS_HOST:localhost}
+      port: ${BRIGHTPLATEFORM_REDIS_PORT:6379}

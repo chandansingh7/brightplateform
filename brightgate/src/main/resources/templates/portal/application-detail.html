@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title=${clientApp.name})}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='applications')}"></nav>
+    <main class="main">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+            <div>
+                <h1 th:text="${clientApp.name}">Application</h1>
+                <p class="subtitle">
+                    <span class="mono" th:text="${clientApp.clientId}">client-id</span>
+                    ·
+                    <span class="badge public" th:if="${!clientApp.confidential}">Public + PKCE</span>
+                    <span class="badge confidential" th:if="${clientApp.confidential}">Confidential</span>
+                </p>
+            </div>
+            <div class="actions">
+                <a class="button secondary" th:href="@{/portal/applications/{id}/edit(id=${clientApp.id})}">Edit</a>
+                <a class="button secondary" th:href="@{/portal/applications}">Back</a>
+            </div>
+        </div>
+
+        <p th:if="${created}" class="notice success">Application registered successfully.</p>
+        <p th:if="${updated}" class="notice success">Application updated.</p>
+        <p th:if="${secretRegenerated}" class="notice warning">Client secret regenerated. Copy it now — it won't be shown again.</p>
+        <p th:if="${publicKeyCleared}" class="notice success">Client public key removed.</p>
+        <p th:if="${error}" class="notice error" th:text="${error}">Error</p>
+
+        <div th:if="${plainTextSecret != null}" class="notice warning">
+            <strong>Client secret (copy now):</strong>
+            <pre class="mono" th:text="${plainTextSecret}" style="margin:.75rem 0 0;"></pre>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="stat-label">Client ID</div>
+                <pre class="mono" th:text="${clientApp.clientId}" style="margin:.5rem 0 0;background:transparent;border:0;padding:0;"></pre>
+            </div>
+            <div class="card">
+                <div class="stat-label">Status</div>
+                <div style="margin-top:.5rem;">
+                    <span class="badge enabled" th:if="${clientApp.enabled}">Enabled</span>
+                    <span class="badge disabled" th:unless="${clientApp.enabled}">Disabled</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" th:if="${clientApp.confidential}">
+            <h3 style="margin-top:0;">Client secret</h3>
+            <p style="color:#94a3b8;">Secrets are only shown once at creation or regeneration.</p>
+            <form th:action="@{/portal/applications/{id}/regenerate-secret(id=${clientApp.id})}" method="post">
+                <button type="submit" class="button secondary">Regenerate secret</button>
+            </form>
+        </div>
+
+        <div class="card" th:if="${clientApp.confidential}">
+            <h3 style="margin-top:0;">Client authentication</h3>
+            <p style="color:#94a3b8;margin-top:0;">
+                Supported methods: <code>client_secret_post</code>,
+                <code>client_secret_basic</code>, and <code>private_key_jwt</code>.
+            </p>
+            <p th:if="${clientApp.publicKeyConfigured}" class="notice success" style="margin:.75rem 0;">
+                Public key configured for <code>private_key_jwt</code>.
+            </p>
+            <p th:unless="${clientApp.publicKeyConfigured}" style="color:#94a3b8;">
+                No public key configured. Add one on the edit form to use JWT client assertions instead of a shared secret.
+            </p>
+            <form th:if="${clientApp.publicKeyConfigured}"
+                  th:action="@{/portal/applications/{id}/clear-public-key(id=${clientApp.id})}" method="post">
+                <button type="submit" class="button secondary">Remove public key</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">OIDC endpoints</h3>
+            <table>
+                <tr><th>Issuer</th><td class="mono" th:text="${issuer}"></td></tr>
+                <tr><th>Discovery</th><td class="mono" th:text="${discoveryUrl}"></td></tr>
+                <tr><th>Authorize</th><td class="mono" th:text="${authorizeUrl}"></td></tr>
+                <tr><th>Token</th><td class="mono" th:text="${tokenUrl}"></td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">Redirect URIs</h3>
+            <pre th:text="${redirectUrisText}"></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">Scopes</h3>
+            <p class="mono" th:text="${scopesText}">openid profile</p>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">Integration snippet (LumenID / Spring)</h3>
+            <p style="color:#94a3b8;">Add this to your consuming application configuration:</p>
+            <pre class="mono" th:text="${integrationSnippet}">bright:
+  plateform:
+    issuer: http://localhost:8080
+    client-id: example
+    redirect-uri: https://your-app.example/login/oauth2/code/example
+    jwt-secret: ${BRIGHTPLATEFORM_JWT_SECRET:}</pre>
+            <p style="color:#94a3b8;margin-bottom:0;">
+                For public clients, use authorization code flow with PKCE (LumenID <code>OidcClient</code> handles this).
+                See <code>docs/integration-brightstatus.md</code> for a full walkthrough.
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

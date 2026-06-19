@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='MFA enrollment')}"></head>
+<body>
+<div class="shell">
+    <nav th:replace="~{portal/fragments :: sidebar(activeNav='users')}"></nav>
+    <main class="main">
+        <h1>MFA enrollment</h1>
+        <p class="subtitle" th:text="${user.email}">user@example.com</p>
+
+        <p th:if="${mfaEnabled}" class="notice success">MFA is already enabled for this user.</p>
+
+        <div class="grid">
+            <div class="card">
+                <h2 style="margin-top:0;">Authenticator app (TOTP)</h2>
+                <p style="color:#94a3b8;">Scan this URI in your authenticator app, then enter the 6-digit code.</p>
+                <pre class="mono" th:text="${otpAuthUri}"></pre>
+                <p>Manual secret: <code th:text="${secret}"></code></p>
+                <form th:action="@{/portal/users/{id}/mfa/confirm(id=${user.id})}" method="post">
+                    <label for="code">Verification code</label>
+                    <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" required>
+                    <button type="submit">Confirm TOTP</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 style="margin-top:0;">Email OTP</h2>
+                <p style="color:#94a3b8;">Send a one-time code to the user's email at login.</p>
+                <form th:action="@{/portal/users/{id}/mfa/email(id=${user.id})}" method="post">
+                    <button type="submit">Enable email OTP</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 style="margin-top:0;">SMS OTP</h2>
+                <p style="color:#94a3b8;">Send a one-time code via SMS at login (dev mode logs codes to console).</p>
+                <form th:action="@{/portal/users/{id}/mfa/sms(id=${user.id})}" method="post">
+                    <label for="phoneNumber">Phone number (E.164)</label>
+                    <input id="phoneNumber" name="phoneNumber" type="text" required placeholder="+15551234567">
+                    <button type="submit">Enable SMS OTP</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="actions" style="margin-top:1rem;">
+            <a class="button secondary" th:href="@{/portal/users}">Back</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

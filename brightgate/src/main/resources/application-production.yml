@@ -1,0 +1,48 @@
+# Production profile — enable with SPRING_PROFILES_ACTIVE=production
+# Requires Redis for HA (sessions + distributed rate limits across replicas).
+
+bright:
+  gate:
+    redis-enabled: true
+
+spring:
+  session:
+    store-type: redis
+  data:
+    redis:
+      host: ${BRIGHTPLATEFORM_REDIS_HOST:redis}
+      port: ${BRIGHTPLATEFORM_REDIS_PORT:6379}
+      password: ${BRIGHTPLATEFORM_REDIS_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+  metrics:
+    tags:
+      application: brightgate
+    export:
+      prometheus:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+logging:
+  level:
+    com.brightsso: INFO
+    org.springframework.security: WARN
+
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: true

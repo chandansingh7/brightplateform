@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authorize application · BrightGate</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f5f7fb; margin: 0; color: #0f172a; }
+        main { max-width: 480px; margin: 8vh auto; background: #fff; padding: 2rem; border-radius: 16px; box-shadow: 0 12px 32px rgba(15,23,42,.08); }
+        h1 { margin: 0 0 .5rem; font-size: 1.5rem; }
+        .subtitle { color: #64748b; margin-bottom: 1.5rem; }
+        .app-name { font-weight: 700; color: #1f4fff; }
+        ul { padding-left: 1.25rem; line-height: 1.8; }
+        .actions { display: flex; gap: .75rem; margin-top: 1.5rem; }
+        button, .button { flex: 1; padding: .75rem; border-radius: 10px; font-weight: 600; cursor: pointer; border: 0; text-align: center; text-decoration: none; }
+        .approve { background: #1f4fff; color: #fff; }
+        .deny { background: #e2e8f0; color: #0f172a; }
+        .meta { margin-top: 1rem; font-size: .85rem; color: #64748b; word-break: break-all; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Authorize access</h1>
+    <p class="subtitle">
+        <span class="app-name" th:text="${clientName}">Application</span>
+        is requesting access to your BrightPlateform account.
+    </p>
+
+    <p><strong>This application will be able to:</strong></p>
+    <ul>
+        <li th:each="scopeItem : ${scopes}">
+            <span th:switch="${scopeItem}">
+                <span th:case="'openid'">Verify your identity (OpenID Connect)</span>
+                <span th:case="'profile'">Read your profile (name)</span>
+                <span th:case="'email'">Read your email address</span>
+                <span th:case="*" th:text="${scopeItem}">scope</span>
+            </span>
+        </li>
+    </ul>
+
+    <div class="actions">
+        <form method="post" th:action="@{/oauth2/consent}" style="flex:1;">
+            <input type="hidden" name="decision" value="approve">
+            <button type="submit" class="approve" style="width:100%;">Allow access</button>
+        </form>
+        <form method="post" th:action="@{/oauth2/consent}" style="flex:1;">
+            <input type="hidden" name="decision" value="deny">
+            <button type="submit" class="deny" style="width:100%;">Deny</button>
+        </form>
+    </div>
+
+    <p class="meta">Client ID: <code th:text="${clientId}"></code></p>
+    <p class="meta">Redirect URI: <code th:text="${redirectUri}"></code></p>
+</main>
+</body>
+</html>

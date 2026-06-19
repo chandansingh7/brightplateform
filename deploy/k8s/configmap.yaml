@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: brightgate-config
+  namespace: brightplateform
+data:
+  SPRING_PROFILES_ACTIVE: "production"
+  BRIGHT_GATE_PORT: "8080"
+  BRIGHT_GATE_ISSUER: "https://auth.example.com"
+  BRIGHTPLATEFORM_DB_URL: "jdbc:postgresql://postgres:5432/brightplateform"
+  BRIGHTPLATEFORM_DB_USER: "brightplateform"
+  BRIGHTPLATEFORM_REDIS_ENABLED: "true"
+  BRIGHTPLATEFORM_REDIS_HOST: "redis"
+  BRIGHTPLATEFORM_REDIS_PORT: "6379"
+  BRIGHTPLATEFORM_JWT_SIGNING_ALGORITHM: "RS256"
+  BRIGHTPLATEFORM_PORTAL_ENABLED: "true"

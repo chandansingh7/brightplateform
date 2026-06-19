@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{portal/fragments :: head(title='Sign in')}"></head>
+<body class="login-body">
+<main class="login-panel">
+    <div class="login-brand">
+        <div class="brand">BrightPlateform</div>
+        <div class="brand-sub">Developer Portal</div>
+    </div>
+    <h1>Sign in</h1>
+    <p class="subtitle">Manage applications, users, identity providers, and audit logs.</p>
+    <p class="subtitle" style="margin-top:-.75rem;font-size:.9rem;">
+        App sign-in (OAuth / SAML): <a th:href="@{/login}">/login</a>
+    </p>
+
+    <th:block th:replace="~{portal/components :: flash-notices}"></th:block>
+
+    <div class="card login-card">
+        <form method="post" th:action="@{/portal/login}" data-validate data-portal-form>
+            <label for="tenantSlug">Tenant slug (optional)</label>
+            <input id="tenantSlug" name="tenantSlug" type="text" placeholder="default">
+
+            <label for="email">Email</label>
+            <input id="email" name="email" type="text" inputmode="email" autocomplete="username" required data-validate-email>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+            <button type="submit" class="button" style="width:100%;">Sign in</button>
+        </form>
+    </div>
+
+    <details class="legacy-login">
+        <summary>Bootstrap API key (legacy dev)</summary>
+        <form method="post" th:action="@{/portal/login}" data-portal-form class="card login-card" style="margin-top:1rem;">
+            <label for="apiKey">API key</label>
+            <input id="apiKey" name="apiKey" type="password" placeholder="BRIGHTPLATEFORM_ADMIN_API_KEY">
+            <button type="submit" class="button secondary" style="width:100%;margin-top:.5rem;">Continue with API key</button>
+        </form>
+    </details>
+</main>
+</body>
+</html>
