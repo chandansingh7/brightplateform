@@ -2,42 +2,66 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{portal/fragments :: head(title='Sign in')}"></head>
 <body class="login-body">
-<main class="login-panel">
-    <div class="login-brand">
-        <div class="brand">BrightPlateform</div>
-        <div class="brand-sub">Developer Portal</div>
-    </div>
-    <h1>Sign in</h1>
-    <p class="subtitle">Manage applications, users, identity providers, and audit logs.</p>
-    <p class="subtitle" style="margin-top:-.75rem;font-size:.9rem;">
-        App sign-in (OAuth / SAML): <a th:href="@{/login}">/login</a>
-    </p>
+<div class="login-backdrop" aria-hidden="true"></div>
 
-    <th:block th:replace="~{portal/components :: flash-notices}"></th:block>
+<main class="login-shell">
+    <section class="login-panel">
+        <header class="login-header">
+            <div class="login-logo">
+                <span class="login-logo__mark">B</span>
+                <div>
+                    <div class="brand">BrightPlateform</div>
+                    <div class="brand-sub">Developer Portal</div>
+                </div>
+            </div>
+            <h1>Sign in</h1>
+            <p class="subtitle">Manage applications, users, identity providers, and audit logs.</p>
+        </header>
 
-    <div class="card login-card">
-        <form method="post" th:action="@{/portal/login}" data-validate data-portal-form>
-            <label for="tenantSlug">Tenant slug (optional)</label>
-            <input id="tenantSlug" name="tenantSlug" type="text" placeholder="default">
+        <th:block th:replace="~{portal/components :: flash-notices}"></th:block>
 
-            <label for="email">Email</label>
-            <input id="email" name="email" type="text" inputmode="email" autocomplete="username" required data-validate-email>
+        <div class="card login-card">
+            <form method="post" th:action="@{/portal/login}" class="login-form" data-validate data-portal-form>
+                <input th:if="${returnUrl}" type="hidden" name="returnUrl" th:value="${returnUrl}">
 
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <div class="form-field">
+                    <label for="tenantSlug">Tenant slug <span class="label-hint">(optional)</span></label>
+                    <input id="tenantSlug" name="tenantSlug" type="text" placeholder="default" autocomplete="organization">
+                </div>
 
-            <button type="submit" class="button" style="width:100%;">Sign in</button>
-        </form>
-    </div>
+                <div class="form-field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="text" inputmode="email" autocomplete="username" required data-validate-email placeholder="admin@localhost">
+                </div>
 
-    <details class="legacy-login">
-        <summary>Bootstrap API key (legacy dev)</summary>
-        <form method="post" th:action="@{/portal/login}" data-portal-form class="card login-card" style="margin-top:1rem;">
-            <label for="apiKey">API key</label>
-            <input id="apiKey" name="apiKey" type="password" placeholder="BRIGHTPLATEFORM_ADMIN_API_KEY">
-            <button type="submit" class="button secondary" style="width:100%;margin-top:.5rem;">Continue with API key</button>
-        </form>
-    </details>
+                <div class="form-field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Your portal password">
+                </div>
+
+                <button type="submit" class="button login-submit">Sign in</button>
+            </form>
+        </div>
+
+        <nav class="login-alt-links" aria-label="Other sign-in options">
+            <span>End-user OAuth login:</span>
+            <a th:href="@{/login}">Universal login</a>
+            <span class="login-alt-links__sep">·</span>
+            <a th:href="@{/admin}">Admin console</a>
+        </nav>
+
+        <details class="legacy-login">
+            <summary>Bootstrap API key (legacy dev)</summary>
+            <form method="post" th:action="@{/portal/login}" class="login-form login-form--compact" data-portal-form>
+                <input th:if="${returnUrl}" type="hidden" name="returnUrl" th:value="${returnUrl}">
+                <div class="form-field">
+                    <label for="apiKey">API key</label>
+                    <input id="apiKey" name="apiKey" type="password" placeholder="BRIGHTPLATEFORM_ADMIN_API_KEY" autocomplete="off">
+                </div>
+                <button type="submit" class="button secondary login-submit">Continue with API key</button>
+            </form>
+        </details>
+    </section>
 </main>
 </body>
 </html>

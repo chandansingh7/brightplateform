@@ -1,0 +1,45 @@
+<brightrail-app-shell [showSidebar]="true" [showTopBar]="true" sidebarAriaLabel="Admin navigation">
+  <brightrail-top-bar>
+    <div brightrailTopBarStart>
+      <strong>BrightPlateform</strong>
+      <brightrail-badge color="info" label="Admin" />
+    </div>
+  </brightrail-top-bar>
+
+  <brightrail-sidebar ariaLabel="Admin navigation">
+    <li class="admin-shell__brand">BrightGate</li>
+    <li class="admin-shell__subtitle">Angular admin · Brightrail</li>
+    @for (item of navItems; track item.path) {
+      <li>
+        <brightrail-button
+          type="button"
+          [variant]="isActive(item.path) ? 'primary' : 'ghost'"
+          [fullWidth]="true"
+          (click)="navigate(item.path)"
+        >
+          {{ item.label }}
+        </brightrail-button>
+      </li>
+    }
+    <li class="admin-shell__subtitle">External</li>
+    @for (link of externalLinks; track link.href) {
+      <li>
+        <brightrail-button variant="outline" [fullWidth]="true" (click)="openExternal(link.href)">
+          {{ link.label }}
+        </brightrail-button>
+      </li>
+    }
+  </brightrail-sidebar>
+
+  <brightrail-page-header>
+    <h1 brightrailPageTitle>Identity platform</h1>
+    <p brightrailPageSubtitle>Small Angular console powered by Brightrail components</p>
+    <div brightrailPageHeaderActions>
+      <brightrail-button variant="secondary" (click)="openExternal('/portal/applications')">
+        Register app
+      </brightrail-button>
+    </div>
+  </brightrail-page-header>
+
+  <router-outlet />
+</brightrail-app-shell>

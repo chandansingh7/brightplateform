@@ -72,7 +72,15 @@ public class PortalAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        response.sendRedirect("/portal/login");
+        response.sendRedirect(buildLoginRedirect(uri));
+    }
+
+    private static String buildLoginRedirect(String requestedUri) {
+        if (requestedUri.startsWith("/admin")) {
+            return "/portal/login?returnUrl="
+                    + java.net.URLEncoder.encode(requestedUri, java.nio.charset.StandardCharsets.UTF_8);
+        }
+        return "/portal/login";
     }
 
     private static boolean isPublicPortalPath(String uri) {

@@ -1,0 +1,15 @@
+<brightrail-card appearance="outlined">
+  <brightrail-card-header [withTitle]="true">
+    <h2 brightrailCardHeaderTitle>Platform endpoints</h2>
+  </brightrail-card-header>
+  <brightrail-card-content>
+    <div class="admin-links">
+      @for (link of links; track link.href) {
+        <div>
+          <a [href]="link.href">{{ link.label }}</a>
+          <p>{{ link.description }}</p>
+        </div>
+      }
+    </div>
+  </brightrail-card-content>
+</brightrail-card>

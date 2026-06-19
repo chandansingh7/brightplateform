@@ -23,6 +23,12 @@ class PortalAuthFilterTest {
     }
 
     @Test
+    void shouldFilterProtectedAdminRoutes() {
+        assertFalse(filter.shouldNotFilter(request("/admin")));
+        assertFalse(filter.shouldNotFilter(request("/admin/")));
+    }
+
+    @Test
     void shouldNotFilterUnrelatedPaths() {
         assertTrue(filter.shouldNotFilter(request("/health")));
         assertTrue(filter.shouldNotFilter(request("/oauth2/token")));

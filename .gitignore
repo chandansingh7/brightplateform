@@ -24,6 +24,7 @@ lumenid-ui/node_modules/
 lumenid-ui/dist/
 admin-console/node_modules/
 admin-console/dist/
+admin-console/.angular/
 
 # Java
 *.class

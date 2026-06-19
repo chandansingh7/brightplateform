@@ -51,9 +51,15 @@ public class PortalAuthController {
     }
 
     @GetMapping("/login")
-    public String loginPage() {
+    public String loginPage(
+            @RequestParam(value = "returnUrl", required = false) String returnUrl,
+            Model model
+    ) {
         if (!gateProperties.isPortalEnabled()) {
             return "redirect:/health";
+        }
+        if (returnUrl != null && !returnUrl.isBlank()) {
+            model.addAttribute("returnUrl", PortalReturnUrl.resolve(returnUrl));
         }
         return "portal/login";
     }
@@ -64,6 +70,7 @@ public class PortalAuthController {
             @RequestParam(value = "password", required = false) String password,
             @RequestParam(value = "tenantSlug", required = false) String tenantSlug,
             @RequestParam(value = "apiKey", required = false) String apiKey,
+            @RequestParam(value = "returnUrl", required = false) String returnUrl,
             HttpServletRequest request,
             HttpSession session,
             RedirectAttributes redirectAttributes
@@ -80,7 +87,7 @@ public class PortalAuthController {
                 portalAuthService.establishSession(session, user);
                 auditLogService.record(auditContext, AuditAction.PORTAL_LOGIN_SUCCESS, "user", user.getId().toString(),
                         "Portal login succeeded");
-                return "redirect:/portal";
+                return "redirect:" + PortalReturnUrl.resolve(returnUrl);
             } catch (AuthException ex) {
                 auditLogService.record(auditContext, AuditAction.PORTAL_LOGIN_FAILED, "user", email,
                         "Portal login failed");
@@ -93,7 +100,7 @@ public class PortalAuthController {
                 && apiKey != null
                 && apiKey.equals(gateProperties.getAdminApiKey())) {
             portalAuthService.establishBootstrapSession(session);
-            return "redirect:/portal";
+            return "redirect:" + PortalReturnUrl.resolve(returnUrl);
         }
 
         redirectAttributes.addFlashAttribute("error", "Sign in with your portal account or valid bootstrap API key.");

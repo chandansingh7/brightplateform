@@ -1,0 +1,44 @@
+<div class="admin-grid">
+  <brightrail-card appearance="elevated">
+    <brightrail-card-header [withTitle]="true">
+      <h2 brightrailCardHeaderTitle>Platform health</h2>
+    </brightrail-card-header>
+    <brightrail-card-content>
+      @if (loading()) {
+        <brightrail-skeleton variant="text" [lines]="2" />
+      } @else if (error()) {
+        <brightrail-alert appearance="filled" status="error">
+          Could not reach BrightGate: {{ error() }}
+        </brightrail-alert>
+      } @else if (health()) {
+        <p class="admin-metric">{{ health()?.status }}</p>
+        <p>Service: {{ health()?.service }}</p>
+      }
+    </brightrail-card-content>
+  </brightrail-card>
+
+  <brightrail-card appearance="outlined">
+    <brightrail-card-header [withTitle]="true">
+      <h2 brightrailCardHeaderTitle>OIDC issuer</h2>
+    </brightrail-card-header>
+    <brightrail-card-content>
+      @if (discovery(); as doc) {
+        <p><strong>Issuer</strong><br />{{ doc.issuer }}</p>
+        <p><strong>Authorize</strong><br />{{ doc.authorization_endpoint }}</p>
+        <p><strong>Token</strong><br />{{ doc.token_endpoint }}</p>
+      } @else {
+        <brightrail-skeleton variant="text" [lines]="3" />
+      }
+    </brightrail-card-content>
+  </brightrail-card>
+
+  <brightrail-card appearance="filled">
+    <brightrail-card-header [withTitle]="true">
+      <h2 brightrailCardHeaderTitle>Next steps</h2>
+    </brightrail-card-header>
+    <brightrail-card-content>
+      <p>Use the Thymeleaf portal for full tenant admin until this console reaches feature parity.</p>
+      <p>Build for production: <code>npm run build</code> → served at <code>/admin</code>.</p>
+    </brightrail-card-content>
+  </brightrail-card>
+</div>
