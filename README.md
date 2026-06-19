@@ -40,7 +40,7 @@ Build and publish the BrightGate image:
 
 ```bash
 # Set your Docker Hub username in .env
-echo 'DOCKERHUB_USERNAME=your-dockerhub-user' >> .env
+echo 'DOCKERHUB_USERNAME=chandansingh558' >> .env
 
 ./script/docker-build.sh
 docker login
@@ -50,7 +50,7 @@ docker login
 Run the full stack from Docker Hub:
 
 ```bash
-export DOCKER_IMAGE=your-dockerhub-user/brightgate:latest
+export DOCKER_IMAGE=chandansingh558/brightgate:latest
 docker compose -f docker-compose.prod.yml up -d
 ```
 
